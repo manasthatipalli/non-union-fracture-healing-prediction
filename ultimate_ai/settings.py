@@ -105,3 +105,36 @@ if not DEBUG:
     CSRF_COOKIE_SECURE = True
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+if os.environ.get("VERCEL") == "1":
+    import dj_database_url
+
+    SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
+    DEBUG = False
+    for variable in ("VERCEL_URL", "VERCEL_BRANCH_URL", "VERCEL_PROJECT_PRODUCTION_URL"):
+        hostname = os.environ.get(variable)
+        if hostname:
+            ALLOWED_HOSTS.append(hostname)
+
+    DATABASES["default"] = dj_database_url.parse(
+        os.environ["DATABASE_URL"], ssl_require=True
+    )
+    STORAGES = {
+        "default": {
+            "BACKEND": "storages.backends.s3.S3Storage",
+            "OPTIONS": {
+                "endpoint_url": os.environ["SUPABASE_S3_ENDPOINT"],
+                "region_name": os.environ["SUPABASE_S3_REGION"],
+                "bucket_name": os.environ["SUPABASE_STORAGE_BUCKET"],
+                "access_key": os.environ["SUPABASE_S3_ACCESS_KEY_ID"],
+                "secret_key": os.environ["SUPABASE_S3_SECRET_ACCESS_KEY"],
+                "addressing_style": "path",
+                "signature_version": "s3v4",
+                "querystring_auth": True,
+                "file_overwrite": False,
+            },
+        },
+        "staticfiles": {
+            "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+        },
+    }
