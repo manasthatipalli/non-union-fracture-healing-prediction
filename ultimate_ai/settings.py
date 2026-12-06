@@ -116,22 +116,20 @@ if os.environ.get("VERCEL") == "1":
         if hostname:
             ALLOWED_HOSTS.append(hostname)
 
-    DATABASES["default"] = dj_database_url.parse(
-        os.environ["DATABASE_URL"], ssl_require=True
+    database = dj_database_url.parse(
+        os.environ.get("DATABASE_URL") or os.environ["POSTGRES_URL"], ssl_require=True
     )
+    # Supabase transaction pooling can switch connections between queries.
+    database["DISABLE_SERVER_SIDE_CURSORS"] = True
+    database["OPTIONS"]["prepare_threshold"] = None
+    DATABASES["default"] = database
     STORAGES = {
         "default": {
-            "BACKEND": "storages.backends.s3.S3Storage",
+            "BACKEND": "ultimate_ai.storage.PrivateUploads",
             "OPTIONS": {
-                "endpoint_url": os.environ["SUPABASE_S3_ENDPOINT"],
-                "region_name": os.environ["SUPABASE_S3_REGION"],
-                "bucket_name": os.environ["SUPABASE_STORAGE_BUCKET"],
-                "access_key": os.environ["SUPABASE_S3_ACCESS_KEY_ID"],
-                "secret_key": os.environ["SUPABASE_S3_SECRET_ACCESS_KEY"],
-                "addressing_style": "path",
-                "signature_version": "s3v4",
-                "querystring_auth": True,
-                "file_overwrite": False,
+                "url": os.environ["SUPABASE_URL"],
+                "key": os.environ["SUPABASE_SERVICE_ROLE_KEY"],
+                "bucket": "fracture-uploads",
             },
         },
         "staticfiles": {
