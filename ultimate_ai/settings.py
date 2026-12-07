@@ -39,6 +39,7 @@ MIDDLEWARE = [
 
 ROOT_URLCONF = "ultimate_ai.urls"
 
+LOGIN_URL = "login"
 LOGOUT_REDIRECT_URL = "home"
 
 TEMPLATES = [
