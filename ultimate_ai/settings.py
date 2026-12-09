@@ -120,6 +120,8 @@ if os.environ.get("VERCEL") == "1":
     database = dj_database_url.parse(
         os.environ.get("DATABASE_URL") or os.environ["POSTGRES_URL"], ssl_require=True
     )
+    # The Vercel integration adds this URL option, which psycopg cannot accept.
+    database["OPTIONS"].pop("supa", None)
     # Supabase transaction pooling can switch connections between queries.
     database["DISABLE_SERVER_SIDE_CURSORS"] = True
     database["OPTIONS"]["prepare_threshold"] = None
