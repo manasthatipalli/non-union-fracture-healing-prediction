@@ -105,3 +105,34 @@ if not DEBUG:
     CSRF_COOKIE_SECURE = True
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+if os.environ.get("RENDER") == "true":
+    import dj_database_url
+    from django.core.exceptions import ImproperlyConfigured
+
+    for variable in ("POSTGRES_URL", "SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"):
+        if not os.environ.get(variable):
+            raise ImproperlyConfigured(f"Missing {variable} for persistent storage")
+
+    database = dj_database_url.parse(
+        os.environ["POSTGRES_URL"], ssl_require=True
+    )
+    if database["ENGINE"] != "django.db.backends.postgresql":
+        raise ImproperlyConfigured("POSTGRES_URL must use PostgreSQL")
+    database["OPTIONS"].pop("supa", None)
+    database["DISABLE_SERVER_SIDE_CURSORS"] = True
+    database["OPTIONS"]["prepare_threshold"] = None
+    DATABASES["default"] = database
+    STORAGES = {
+        "default": {
+            "BACKEND": "ultimate_ai.storage.PrivateUploads",
+            "OPTIONS": {
+                "url": os.environ["SUPABASE_URL"],
+                "key": os.environ["SUPABASE_SERVICE_ROLE_KEY"],
+                "bucket": "fracture-uploads",
+            },
+        },
+        "staticfiles": {
+            "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+        },
+    }
