@@ -17,7 +17,6 @@
     {% for p in predictions %}
         <tr>
 
-            <!-- Show JSON input only if exists -->
             <td>
                 {% if p.input_data %}
                     {{ p.input_data }}
@@ -28,10 +27,8 @@
                 {% endif %}
             </td>
 
-            <!-- Prediction -->
             <td>{{ p.predicted_class }}</td>
 
-            <!-- Date -->
             <td>{{ p.created_at }}</td>
 
         </tr>

@@ -6,7 +6,6 @@
     My Predictions
 </a>
 
-<!-- Charts Row -->
 <div class="row">
 
     <div class="col-md-6 mb-4">
@@ -27,7 +26,6 @@
 
 </div>
 
-<!-- Chart.js CDN -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <script>
@@ -45,25 +43,21 @@
         }]
     };
 
-    // 🔵 Bar Chart
     new Chart(document.getElementById('barChart'), {
         type: 'bar',
         data: dataset
     });
 
-    // 🟣 Pie Chart
     new Chart(document.getElementById('pieChart'), {
         type: 'pie',
         data: dataset
     });
 
-    // 🟢 Line Chart
     new Chart(document.getElementById('lineChart'), {
         type: 'line',
         data: dataset
     });
 
-    // 🟠 Histogram (same as bar for class counts)
     new Chart(document.getElementById('histChart'), {
         type: 'bar',
         data: dataset
