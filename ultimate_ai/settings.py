@@ -106,16 +106,29 @@ if not DEBUG:
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-if os.environ.get("RENDER") == "true":
+if os.environ.get("VERCEL") == "1" or os.environ.get("RENDER") == "true":
     import dj_database_url
     from django.core.exceptions import ImproperlyConfigured
 
-    for variable in ("POSTGRES_URL", "SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"):
+    database_url = os.environ.get("POSTGRES_URL")
+    if os.environ.get("VERCEL") == "1":
+        LOGIN_URL = "login"
+        SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
+        DEBUG = False
+        for variable in ("VERCEL_URL", "VERCEL_BRANCH_URL", "VERCEL_PROJECT_PRODUCTION_URL"):
+            hostname = os.environ.get(variable)
+            if hostname:
+                ALLOWED_HOSTS.append(hostname)
+        database_url = os.environ.get("DATABASE_URL") or database_url
+
+    if not database_url:
+        raise ImproperlyConfigured("Missing POSTGRES_URL for persistent storage")
+    for variable in ("SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"):
         if not os.environ.get(variable):
             raise ImproperlyConfigured(f"Missing {variable} for persistent storage")
 
     database = dj_database_url.parse(
-        os.environ["POSTGRES_URL"], ssl_require=True
+        database_url, ssl_require=True
     )
     if database["ENGINE"] != "django.db.backends.postgresql":
         raise ImproperlyConfigured("POSTGRES_URL must use PostgreSQL")

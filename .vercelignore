@@ -1,0 +1,4 @@
+media/
+model/testing/
+model/*.ipynb
+db.sqlite3
