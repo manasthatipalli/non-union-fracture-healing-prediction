@@ -1,29 +1,27 @@
 {% extends 'dashboard/base_dashboard.html' %}
 
 {% block content %}
-
 <h3>Bone Fracture Detection</h3>
-
 <div class="card p-4 shadow">
-
-<form method="post" enctype="multipart/form-data">
-    {% csrf_token %}
-
-    <div class="mb-3">
-        <label>Upload X-ray Image</label>
-        <input type="file" name="image" class="form-control" required>
-    </div>
-
-    <button class="btn btn-primary">Run Prediction</button>
-</form>
-
-{% if result %}
-<div class="alert alert-success mt-4">
-    <p><b>Prediction:</b> {{ result }}</p>
-    <p><b>Confidence:</b> {{ confidence }} %</p>
+    <p>Educational demo only. Use a de-identified sample bone X-ray. This tool cannot diagnose an injury.</p>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="mb-3">
+            <label class="form-label" for="image">Upload a grayscale bone X-ray</label>
+            <input id="image" type="file" name="image" class="form-control"
+                   accept="image/png,image/jpeg" aria-describedby="upload-help" required>
+            <div class="form-text" id="upload-help">JPEG or PNG, up to 4 MB and 12 megapixels. Successful uploads are saved to your prediction history. Do not upload IDs, personal photos or screenshots.</div>
+        </div>
+        <button class="btn btn-primary">Run Prediction</button>
+    </form>
+    {% if error %}
+        <div class="alert alert-danger mt-4" role="alert">{{ error }}</div>
+    {% elif result %}
+        <div class="alert alert-info mt-4" role="status">
+            <p><b>Model prediction:</b> {{ result }}</p>
+            <p><b>Model score:</b> {{ confidence }}%</p>
+            <p class="mb-0">Image screening can miss unrelated images. This score does not measure diagnostic accuracy.</p>
+        </div>
+    {% endif %}
 </div>
-{% endif %}
-
-</div>
-
 {% endblock %}
