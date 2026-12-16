@@ -7,7 +7,7 @@
 <div class="card p-4 shadow text-center">
 
     {% if profile.photo and profile.photo.name != "profile_photos/default.png" %}
-    <img src="{{ profile.photo.url }}"
+    <img alt="Profile photo" src="{{ profile.photo.url }}"
          style="width:150px;height:150px;border-radius:50%;
                 object-fit:cover;border:3px solid #667eea;">
     {% else %}
@@ -18,7 +18,7 @@
 
     <p><strong>Username:</strong> {{ request.user.username }}</p>
     <p><strong>Email:</strong> {{ request.user.email }}</p>
-    <p><strong>Bio:</strong> {{ profile.bio }}</p>
+    <p><strong>Bio:</strong> {{ profile.bio|default:"No bio added" }}</p>
 
 </div>
 

@@ -39,6 +39,7 @@ MIDDLEWARE = [
 
 ROOT_URLCONF = "ultimate_ai.urls"
 
+LOGIN_URL = "login"
 LOGOUT_REDIRECT_URL = "home"
 
 TEMPLATES = [
@@ -111,7 +112,6 @@ if os.environ.get("VERCEL") == "1" or os.environ.get("RENDER") == "true":
     from django.core.exceptions import ImproperlyConfigured
 
     database_url = os.environ.get("POSTGRES_URL")
-    LOGIN_URL = "login"
     if os.environ.get("VERCEL") == "1":
         SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
         DEBUG = False

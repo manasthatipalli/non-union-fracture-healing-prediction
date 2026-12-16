@@ -1,5 +1,4 @@
 from pathlib import Path
-import time
 import math
 
 import cv2
@@ -7,9 +6,10 @@ import numpy as np
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count
-from django.shortcuts import render
-from tensorflow.keras.applications.resnet50 import preprocess_input
-from tensorflow.keras.models import load_model
+from django.views.decorators.cache import never_cache
+from django.shortcuts import get_object_or_404, redirect, render
+from django.contrib import messages
+from accounts.models import Profile
 
 from .models import Prediction
 from .xray import InvalidXray, screen_upload
@@ -24,9 +24,15 @@ def get_model():
     global model
 
     if model is None:
-        model = load_model(MODEL_PATH)
+        from tensorflow.keras.models import load_model
+        model = load_model(MODEL_PATH, compile=False)
 
     return model
+
+
+def preprocess(image):
+    from tensorflow.keras.applications.resnet50 import preprocess_input
+    return preprocess_input(image)
 
 
 @login_required
@@ -35,25 +41,26 @@ def dashboard_view(request):
 
 
 @login_required
-def predict_view(request):
+def predict_view(request, pk=None):
     result = None
     confidence_score = None
-    inference_time = None
     error = None
 
-    if request.method == "POST":
+    if pk is not None:
+        saved = get_object_or_404(Prediction, user=request.user, pk=pk)
+        result = saved.predicted_class
+        confidence_score = saved.confidence
+    elif request.method == "POST":
         uploaded_file = request.FILES.get("image")
 
         try:
             image = screen_upload(uploaded_file)
             image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
             image = cv2.resize(image, (IMG_SIZE, IMG_SIZE))
-            image = preprocess_input(image.astype(np.float32))
+            image = preprocess(image.astype(np.float32))
             image = np.expand_dims(image, axis=0)
 
-            start_time = time.time()
             prediction = get_model().predict(image, verbose=0)
-            inference_time = round(time.time() - start_time, 3)
             score = float(prediction[0][0])
             if not math.isfinite(score) or not 0 <= score <= 1:
                 raise ValueError("Invalid model output")
@@ -61,13 +68,13 @@ def predict_view(request):
             predicted_class = "Fractured" if score < 0.5 else "Not Fractured"
             confidence_score = round(max(score, 1 - score) * 100, 2)
             uploaded_file.seek(0)
-            Prediction.objects.create(
+            saved = Prediction.objects.create(
                 user=request.user,
                 input_file=uploaded_file,
                 predicted_class=predicted_class,
                 confidence=confidence_score
             )
-            result = predicted_class
+            return redirect("prediction_result", pk=saved.pk)
         except InvalidXray as exc:
             error = str(exc)
         except Exception:
@@ -79,7 +86,6 @@ def predict_view(request):
         {
             "result": result,
             "confidence": confidence_score,
-            "inference_time": inference_time,
             "error": error,
         },
     )
@@ -108,7 +114,7 @@ def history_view(request):
 
 @login_required
 def profile_page(request):
-    profile = request.user.profile
+    profile = Profile.objects.filter(user=request.user).first()
 
     return render(
         request,
@@ -121,7 +127,7 @@ def profile_page(request):
 
 @login_required
 def my_predictions(request):
-    predictions = Prediction.objects.filter(user=request.user)
+    predictions = Prediction.objects.filter(user=request.user).order_by("-created_at", "-id")
 
     return render(
         request,
@@ -130,3 +136,15 @@ def my_predictions(request):
             "predictions": predictions,
         },
     )
+
+@login_required
+@never_cache
+def prediction_file(request, pk):
+    prediction = get_object_or_404(Prediction, pk=pk, user=request.user)
+    if prediction.input_file:
+        try:
+            return redirect(prediction.input_file.url)
+        except Exception:
+            pass
+    messages.error(request, "This file is currently unavailable. Please try again later.")
+    return redirect("my_predictions")

@@ -4,7 +4,7 @@
 <h3>Bone Fracture Detection</h3>
 <div class="card p-4 shadow">
     <p>Educational demo only. Use a de-identified sample bone X-ray. This tool cannot diagnose an injury.</p>
-    <form method="post" enctype="multipart/form-data">
+    <form action="{% url 'predict' %}" method="post" enctype="multipart/form-data">
         {% csrf_token %}
         <div class="mb-3">
             <label class="form-label" for="image">Upload a grayscale bone X-ray</label>
@@ -19,7 +19,7 @@
     {% elif result %}
         <div class="alert alert-info mt-4" role="status">
             <p><b>Model prediction:</b> {{ result }}</p>
-            <p><b>Model score:</b> {{ confidence }}%</p>
+            {% if confidence != None %}<p><b>Model score:</b> {{ confidence }}%</p>{% endif %}
             <p class="mb-0">Image screening can miss unrelated images. This score does not measure diagnostic accuracy.</p>
         </div>
     {% endif %}

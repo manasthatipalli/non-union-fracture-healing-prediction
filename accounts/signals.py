@@ -7,11 +7,12 @@ from rest_framework.authtoken.models import Token
 
 @receiver(post_save, sender=User)
 def create_profile_and_token(sender, instance, created, **kwargs):
-    if created:
+    if created and not kwargs.get("raw"):
         Profile.objects.create(user=instance)
         Token.objects.create(user=instance)
 
 
 @receiver(post_save, sender=User)
 def save_profile(sender, instance, **kwargs):
-    instance.profile.save()
+    if not kwargs.get("created") and not kwargs.get("raw"):
+        Profile.objects.get_or_create(user=instance)

@@ -6,6 +6,7 @@
     My Predictions
 </a>
 
+{% if labels %}
 <div class="row">
 
     <div class="col-md-6 mb-4">
@@ -26,11 +27,13 @@
 
 </div>
 
+{{ labels|json_script:"labels" }}
+{{ data|json_script:"counts" }}
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <script>
-    const labels = {{ labels|safe }};
-    const data = {{ data|safe }};
+    const labels = JSON.parse(document.getElementById("labels").textContent);
+    const data = JSON.parse(document.getElementById("counts").textContent);
 
     const dataset = {
         labels: labels,
@@ -64,4 +67,7 @@
     });
 </script>
 
+{% else %}
+<p class="alert alert-info">No predictions yet. <a href="{% url 'predict' %}">Upload a sample X-ray</a> to get started.</p>
+{% endif %}
 {% endblock %}

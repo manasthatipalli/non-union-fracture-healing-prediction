@@ -1,24 +1,23 @@
 import time
 import numpy as np
 import cv2
-import tensorflow as tf
+from pathlib import Path
 
 from tensorflow.keras.models import load_model
 from tensorflow.keras.applications.resnet50 import preprocess_input
 
-IMAGE_PATH = r"testing\not_fractured\1-rotated1-rotated2-rotated3.jpg"
+MODEL_DIR = Path(__file__).resolve().parent
+IMAGE_PATH = MODEL_DIR / "testing" / "not_fractured" / "1-rotated1-rotated2-rotated3.jpg"
+MODEL_PATH = MODEL_DIR / "bone_fracture_resnet50_model.keras"
 
-
-MODEL_PATH = "bone_fracture_resnet50_model.keras"
-
-model = load_model(MODEL_PATH)
+model = load_model(MODEL_PATH, compile=False)
 
 print("Model loaded successfully!")
 
 
 IMG_SIZE = 224
 
-image = cv2.imread(IMAGE_PATH)
+image = cv2.imread(str(IMAGE_PATH))
 
 if image is None:
     raise ValueError("Image path is incorrect!")
@@ -27,7 +26,7 @@ image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
 
 image = cv2.resize(image, (IMG_SIZE, IMG_SIZE))
 
-image = np.array(image)
+image = image.astype(np.float32)
 
 image = preprocess_input(image)
 

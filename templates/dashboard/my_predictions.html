@@ -4,6 +4,8 @@
 
 <h3>My Previous Predictions</h3>
 
+{% for message in messages %}<p class="alert alert-warning" role="alert">{{ message }}</p>{% endfor %}
+<div class="table-responsive">
 <table class="table table-striped mt-3">
     <thead>
         <tr>
@@ -21,7 +23,7 @@
                 {% if p.input_data %}
                     {{ p.input_data }}
                 {% elif p.input_file %}
-                    <a href="{{ p.input_file.url }}" target="_blank">View File</a>
+                    <a href="{% url 'prediction_file' p.pk %}" target="_blank" rel="noopener noreferrer">View File</a>
                 {% else %}
                     -
                 {% endif %}
@@ -39,5 +41,6 @@
     {% endfor %}
     </tbody>
 </table>
+</div>
 
 {% endblock %}

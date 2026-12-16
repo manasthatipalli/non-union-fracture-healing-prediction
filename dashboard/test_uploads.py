@@ -38,14 +38,16 @@ class UploadScreenTests(SimpleTestCase):
 
     @patch("dashboard.views.Prediction.objects.create")
     @patch("dashboard.views.get_model")
+    @patch("dashboard.views.preprocess", new=lambda image: image)
     def test_screened_images_follow_existing_model_mapping(self, model, save):
         gray = np.full((400, 300), 18, np.uint8)
         cv2.ellipse(gray, (150, 195), (70, 180), 0, 0, 360, 130, -1)
         cv2.ellipse(gray, (150, 195), (50, 160), 0, 0, 360, 205, -1)
+        save.return_value.pk = 1
         for score, label, suffix in [(0.2, "Fractured", ".jpg"), (0.8, "Not Fractured", ".png")]:
             model.return_value.predict.return_value = [[score]]
             response = self.submit(cv2.imencode(suffix, gray)[1].tobytes())
-            self.assertContains(response, label)
+            self.assertEqual(response.status_code, 302)
             self.assertEqual(save.call_args.kwargs["predicted_class"], label)
             self.assertEqual(save.call_args.kwargs["confidence"], 80)
         self.assertEqual(save.call_count, 2)

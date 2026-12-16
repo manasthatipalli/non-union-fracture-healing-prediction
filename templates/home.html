@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Home</title>
+    <title>Bone Fracture Detection</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <style>
@@ -119,12 +119,21 @@
             font-size: 14px;
             margin: 5px 0;
         }
+        @media (max-width: 768px) {
+            header { flex-direction: column; gap: 15px; padding: 16px 6px; position: static; }
+            header h2 { text-align: center; font-size: 21px; }
+            nav a { margin: 0 5px; display: inline-block; }
+            .hero h1 { font-size: 30px; }
+            .card { padding: 20px; }
+            .section { padding: 22px 14px; }
+            .advantages-grid { grid-template-columns: 1fr; }
+        }
     </style>
 </head>
 <body>
 
 <header>
-    <h2>Build. Predict. Analyze. Grow.</h2>
+    <h2>Bone Fracture Detection</h2>
     <nav>
         <a href="/">Home</a>
         <a href="/login/" class="btn">Login</a>
@@ -132,62 +141,30 @@
     </nav>
 </header>
 
+<main>
 <section class="section hero" id="home">
-    <h1>Predictive Model development to Identifing failed Healing  in Patients after non-union Fraction</h1>
+    <h1>Classifying bone X-rays with ResNet50</h1>
 </section>
-
 <section class="section" id="about">
     <div class="card">
-        <h3>Project Abstract</h3>
-        <p>Bone fractures are one of the most common musculoskeletal injuries and require timely diagnosis to ensure appropriate medical treatment and prevent complications. Traditionally, fracture detection from X-ray images relies on manual examination by radiologists and orthopedic specialists. However, manual diagnosis can be time-consuming and subject to human error, particularly when dealing with large volumes of medical imaging data. Recent advancements in machine learning and deep learning techniques have enabled the development of automated systems that assist in medical image analysis and improve diagnostic efficiency.
-
-            The existing research focuses on predicting failed healing after non-union fracture surgery using machine learning models such as Logistic Regression, Support Vector Machines, and XGBoost based on structured clinical datasets. While these approaches demonstrate promising predictive capabilities, they rely on tabular patient data and do not directly analyze radiographic images for fracture detection.
-            
-            In this work, a deep learning–based fracture detection system is proposed to automatically classify bone X-ray images as fractured or non-fractured. The proposed model utilizes a transfer learning approach based on the ResNet50 convolutional neural network pretrained on ImageNet. The pretrained backbone is used as a feature extractor, followed by custom classification layers consisting of Global Average Pooling, fully connected layers, dropout regularization, and a sigmoid output layer for binary classification. The model is trained on a publicly available bone fracture dataset containing 9,463 X-ray images and evaluated using training, validation, and testing datasets.
-            
-            Experimental results demonstrate that the proposed model achieves an overall test accuracy of 69%, with an F1-score of 0.71 for fractured cases and 0.67 for non-fractured cases. The developed system provides an automated framework for assisting healthcare professionals in preliminary fracture detection and highlights the potential of deep learning methods for improving medical image analysis in orthopedic diagnosis.</p>
-    </div>
-</section>
-
-<section class="section" id="advantages">
-    <div class="card">
-        <h3>Advantages of the Project</h3>
+        <h3>About this project</h3>
+        <p>This educational demo classifies a bone X-ray as fractured or not fractured. It cannot diagnose an injury or predict whether a fracture will heal.</p>
+        <p>The model correctly classified about 69% of the 600 images in the notebook’s test set. The score shown for an individual image reflects the model’s output. It does not tell you how often the model is correct.</p>
         <div class="advantages-grid">
             <div class="adv-box">
-                <h4>⚡ Fast Decision Making</h4>
-                <p>Provides real-time analytics to improve business and research decisions.</p>
+                <h4>Try a sample</h4>
+                <p>Use a de-identified grayscale bone X-ray in JPEG or PNG format. Accepted images are saved in your account history.</p>
+                <a href="{% url 'predict' %}">Open prediction form</a>
             </div>
             <div class="adv-box">
-                <h4>📊 Accurate Predictions</h4>
-                <p>Uses AI models to generate reliable and data-driven predictions.</p>
-            </div>
-            <div class="adv-box">
-                <h4>🔒 Secure & Scalable</h4>
-                <p>Designed with modern security standards and scalable architecture.</p>
-            </div>
-            <div class="adv-box">
-                <h4>🌐 Easy Accessibility</h4>
-                <p>Web-based platform accessible from anywhere with a simple interface.</p>
+                <h4>Explore the model</h4>
+                <p>See the training code, sample images, confusion matrix and test results.</p>
+                <a href="{% url 'dashboard' %}">Open training notebook</a>
             </div>
         </div>
+        <p style="margin-top:20px">New accounts require administrator approval before sign-in.</p>
     </div>
 </section>
-
-<section class="section" id="impact">
-    <div class="card">
-        <h3>How It Helps Current Society</h3>
-        <p>
-            In today's data-driven world, organizations require intelligent systems to analyze
-            large amounts of information. This platform supports industries like healthcare,
-            education, finance, and agriculture by enabling smarter decisions.
-        </p>
-        <p>
-            It empowers startups, researchers, and students by providing AI tools without requiring
-            deep technical expertise, helping democratize artificial intelligence for societal growth.
-        </p>
-    </div>
-</section>
-
-
+</main>
 </body>
 </html>

@@ -16,8 +16,10 @@ urlpatterns = [
 
     path('dashboard/', dash_views.dashboard_view, name='dashboard'),
     path('predict/', dash_views.predict_view, name='predict'),
+    path('predict/result/<int:pk>/', dash_views.predict_view, name='prediction_result'),
     path('history/', dash_views.history_view, name='history'),
     path('profile/', dash_views.profile_page, name='profile'),
+    path('my-predictions/<int:pk>/file/', dash_views.prediction_file, name='prediction_file'),
     path('my-predictions/', dash_views.my_predictions, name='my_predictions'),
 ]
 
